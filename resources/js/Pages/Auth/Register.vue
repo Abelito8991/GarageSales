@@ -1,31 +1,15 @@
-<script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/inertia-vue3';
-
-const form = useForm({
-    name: '',
-    email: '',
-    password: '',
-    password_confirmation: '',
-    terms: false,
-});
-
-const submit = () => {
-    form.post(route('register'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
-    });
-};
-</script>
-
 <template>
     <GuestLayout>
         <Head title="Register" />
 
         <form @submit.prevent="submit">
+            <div>
+                <label for="img" class="flex justify-center hover:cursor-pointer rounded-full overflow-hidden w-40 h-40 mx-auto bg-gray-300 bg-opacity-30" title="Cambiar Foto de Perfil">
+                    <UploadIcon v-if="!imagePreviewURL" class="p-5" />
+                    <img v-if="imagePreviewURL" :src="imagePreviewURL" alt="Foto de Perfil" class="w-full">
+                </label>
+                <input type="file" name="img" id="img" @change="imageChanged" accept="image/jpg" class="hidden" />
+            </div>
             <div>
                 <InputLabel for="name" value="Name" />
                 <TextInput id="name" type="text" class="mt-1 block w-full" v-model="form.name" required autofocus autocomplete="name" />
@@ -62,3 +46,38 @@ const submit = () => {
         </form>
     </GuestLayout>
 </template>
+
+<script setup>
+import GuestLayout from '@/Layouts/GuestLayout.vue';
+import InputError from '@/Components/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import TextInput from '@/Components/TextInput.vue';
+import UploadIcon from '@/SVG/upload-icon.vue';
+import { Head, Link, useForm } from '@inertiajs/inertia-vue3';
+import { ref } from 'vue';
+    
+const form = useForm({
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+    img: null,
+    terms: false,
+});
+
+const submit = () => {
+    form.post(route('register'), {
+        onFinish: () => form.reset('password', 'password_confirmation'),
+    });
+}
+
+const imagePreviewURL = ref()
+
+
+const imageChanged = (e)=>{
+    const file = e.target.files
+    imagePreviewURL.value = URL.createObjectURL(file[0])
+    form.img = file[0]
+}
+</script>

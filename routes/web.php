@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\GarageController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -16,19 +17,18 @@ use Inertia\Inertia;
 |
 */
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
+// Route::get('/', function () {
+//     return Inertia::render('Welcome', [
+//         'canLogin' => Route::has('login'),
+//         'canRegister' => Route::has('register'),
+//         'laravelVersion' => Application::VERSION,
+//         'phpVersion' => PHP_VERSION,
+//     ]);
+// });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard',[
-        'user' => Auth::user(),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/', [GarageController::class, 'index'])->name('garage.index');
+
+Route::resource('garage', GarageController::class)->except('index')->names('garage');
+
 
 require __DIR__.'/auth.php';
